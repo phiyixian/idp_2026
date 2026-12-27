@@ -113,9 +113,9 @@ cyl(1.2,0.22,mat(0x73726c),0,-0.3,0);
 cyl(1.5,0.1,mat(0x73726c),0,-0.5,0);
 // biochar discharge door
 box(0.5,0.4,0.2,dgrey,0,-0.3,1.25);
-// ===== M2 heaters + jacket =====
-cur=G.M2;
-[0.2,0.62,1.04].forEach(y=>{tubeOpen(1.16,0.3,mat(0xe2672a,undefined,0x6a2200),0,y,0)});
+/* ===== M2 heaters + jacket (4 kW) ===== */ 
+cur=G.M2; 
+[0.35,1.04].forEach(y=>{tubeOpen(1.16,0.3,mat(0xe2672a,undefined,0x6a2200),0,y,0);}); const tubularMat=mat(0xff7020,undefined,0x6a2200); const tubularPoints=[]; for(let i=0;i<=80;i++){const angle=i/80*Math.PI*4;const radius=0.25+0.65*i/80;tubularPoints.push([radius*Math.cos(angle),-0.68,radius*Math.sin(angle)]);} pipe(tubularPoints,0.045,tubularMat); seg([0.9,-0.68,0],[1.35,-0.68,0],0.035,tubularMat); seg([0.25,-0.68,0],[0.25,-0.85,0],0.035,tubularMat);
 tubeOpen(1.34,1.7,mat(0xe8dcc0,0.28),0,0.7,0);
 cyl(1.34,0.05,mat(0xe8dcc0),0,-0.15,0);
 box(0.5,0.4,0.3,mat(0xe2672a),1.55,0.55,0.35);
@@ -200,7 +200,7 @@ const pc=mat(0xc24a1a);pipe([[-6.4,-0.3,5.4],[-5.5,-0.3,4.9]],0.03,pc);
 pipe([[-5.0,-0.65,4.8],[-5.0,FL+0.06,4.8],[-3.0,FL+0.06,4.8],[-3.0,FL+0.06,3.5],[-3.0,-1.0,3.5]],0.035,pc);
 // ===== labels =====
 const L=[
-['M2','Heater bands ~3 kW',[1.5,0.0,1.0]],['M2','Insulation jacket',[-1.9,-0.25,1.0]],['M2','SSR power box',[2.2,0.8,0.35]],
+['M2','2 x 1 kW Ceramic Band Heaters',[1.5,0.0,1.0]], ['M2','2 kW Tubular Heater',[0,-1.0,0]],['M2','Insulation jacket',[-1.9,-0.25,1.0]],['M2','SSR power box',[2.2,0.8,0.35]],
 ['M5','Motor 0.37 kW + gearbox',[-1.4,4.3,-0.9]],['M5','Shaft, cooled spacer, gland seal',[0.9,3.4,0]],['M5','Paddles',[-1.9,1.4,1.0]],['M5','VFD',[-2.8,3.0,0]],['M5','3 × K-type thermocouples',[1.9,1.8,0.3]],
 ['M3','Gas / vapour line',[2.2,3.55,zz]],['M3','Tar trap',[3.3,0.95,zz]],['M3','Condenser 1',[4.9,1.75,zz]],['M3','Condenser 2',[6.3,2.45,zz]],['M3','Wood vinegar tank (liquid)',[8.05,1.0,zz]],['M3','Flare + flame sensor',[7.6,2.7,-2.4]],['M3','Shut-off valve',[6.3,3.3,-1.6]],
 ['M4','Control cabinet: ESP32 + HMI',[-3.4,1.6,3.7]],['M4','E-stop',[-4.3,0.2,4.0]],['M4','Load cells: solid + liquid mass',[1.2,-1.45,1.2]],['M4','CO / CH4 / O2 gas sensor',[5.0,2.45,-0.7]],['M4','RS-485 / Modbus bus',[2.0,-1.35,2.6]],['M4','Energy meter',[-2.3,0.3,4.0]],
@@ -224,14 +224,14 @@ const CAMS={
 const SOL={
 1:{title:'Solution 1: Hybrid energy (grid + solar PV)',focus:['P'],cam:CAMS[1],t:14,
  what:'Powers the whole electrified retrofit. Solar covers as much of the load as it can and the grid tops up, so the heater never starves and the old fuel burner is no longer needed.',
- how:['Six 500 Wp PV panels (3 kWp) feed a 3 kW grid-interactive inverter.','The inverter puts solar first on the 230 V AC bus; the grid (230 V, 50 Hz) fills any shortfall through the MCB, RCD and contactor main distribution.','The same bus runs the heater (via the SSR), the VFD for the mixer motor, and the 24 V supply for pumps, valves and the blower.','An ADL200 energy meter (RS-485) logs kWh for every batch, so cost per batch is measured, not guessed.'],
+ how:['Six 500 Wp PV panels (3 kWp) feed a 3 kW grid-interactive inverter.','The inverter puts solar first on the 230 V AC bus; the grid (230 V, 50 Hz) fills any shortfall through the MCB, RCD and contactor main distribution.','The same bus supplies the 4 kW electric heating system through SSR switching, the VFD for the mixer motor, and the 24 V supply for pumps, valves and the blower. The grid supplements the available solar power whenever the total load exceeds the solar output.','An ADL200 energy meter (RS-485) logs kWh for every batch, so cost per batch is measured, not guessed.'],
  parts:['6 x 500 Wp PV','3 kW inverter','Grid 230 V AC','MCB / RCD / contactor','ADL200 energy meter'],
  facts:[['3 kWp','solar array'],['~RM2.10','electricity per batch'],['RM7,700','PV share of the RM23,500 price']]},
 2:{title:'Solution 2: Insulation + electric heating',focus:['M2'],cam:CAMS[2],t:22,
  what:'Replaces the open rocket-stove fire with clean, controllable electric heat, and an insulation jacket that keeps that heat in the reactor instead of the air.',
- how:['Three 3 kW-class band heaters wrap the reactor wall at different heights.','The ESP32 reads three thermocouples (MAX31856) and runs a PID loop: setpoint, then PID, then the SSR-40DA solid-state relay, then the heater.','The relay switches the 230 V AC supply on and off many times a second, so temperature follows the profile smoothly instead of swinging.','The insulation jacket cuts heat loss, which lowers the energy per batch and keeps the outside surface safer to be near.'],
- parts:['3 kW band heaters','Insulation jacket','SSR-40DA + heatsink','3 x K-type thermocouples','MAX31856 (SPI)'],
- facts:[['3 kW','heater power'],['PID','closed-loop control'],['~155 min','full batch cycle']]},
+ how:['Two 1 kW ceramic band heaters wrap around the reactor wall, while one 2 kW tubular heater provides additional heating from the lower heating chamber, giving a total installed heating power of 4 kW.','The ESP32 reads three thermocouples (MAX31856) and runs a PID loop: setpoint, then PID, then the SSR-40DA solid-state relay, then the heater.','The relay switches the 230 V AC supply on and off many times a second, so temperature follows the profile smoothly instead of swinging.','The insulation jacket cuts heat loss, which lowers the energy per batch and keeps the outside surface safer to be near.'],
+ parts:[ '2 x 1 kW ceramic band heaters', '1 x 2 kW tubular heater', 'Thermal insulation jacket', 'SSR-40DA + heatsink', '3 x K-type thermocouples', 'MAX31856 (SPI)' ],
+ facts:[ ['4 kW','total heater power'], ['PID','closed-loop control'], ['17.4 A','rated heater current at 230 V'] ]},
 3:{title:'Solution 3: Control and monitoring of solids, liquids and gases',focus:['M3','M4'],cam:CAMS[3],t:42,
  what:'One ESP32 controller watches every product stream and keeps the process safe, so each batch is measured and repeatable.',
  how:['Solids: 12 load cells (50 kg) in 3 weighing stations (reactor, wood vinegar tank, biochar bin) show feed, char and yield.','Liquids: vapour passes a tar trap and a two-stage condenser (pump on relay CH1); the wood vinegar tank is weighed to get the volume collected.','Gases: CO, CH4 and O2 sensors (ADS1115) watch the syngas. A solenoid valve (CH2) and spark igniter (CH3) send it to the flare, so it is burned, not vented.','Safety: flame failure, high CO/CH4 or over-temperature closes the gas valve, sounds the buzzer and beacon, and switches the heaters off. An E-stop is wired in too.','Operators see it all on the 2.4 inch local display and a Wi-Fi dashboard.'],
@@ -247,7 +247,7 @@ const TL=[
  {t:0,e:6,k:'start',title:'Start of a batch',foc:null,cap:'A 10 kg batch of coconut shell, hardwood or bamboo is ready. Follow it from loading to finished biochar and see where each solution works.',cam:CAMS.ov,s:0},
  {t:6,e:14,k:'charge',title:'1. Load the feedstock',foc:['M4'],cap:'The hopper is loaded with ~10 kg. The load cells under the reactor weigh the feedstock, so the batch is recorded before heating starts.',cam:{tx:0,ty:1.2,tz:.6,th:.5,ph:1.12,r:10},s:3},
  {t:14,e:22,k:'power',title:'2. Power up: solar first, grid tops up',foc:['P'],cap:'Solution 1: the PV array feeds the inverter and the control cabinet first. The grid fills any gap, and the energy meter logs kWh for this batch.',cam:CAMS[1],s:1},
- {t:22,e:32,k:'heat',title:'3. Electric heating',foc:['M2'],cap:'Solution 2: the ESP32 PID drives the SSR, which switches the band heaters. The insulation jacket holds the heat. Temperature climbs towards the pyrolysis setpoint.',cam:CAMS[2],s:2},
+ {t:22,e:32,k:'heat',title:'3. Electric heating',foc:['M2'],cap:'Solution 2: the ESP32 PID regulates the two 1 kW ceramic band heaters and one 2 kW tubular heater through SSR switching. The total installed heating power is 4 kW. The insulation jacket reduces heat loss as the temperature approaches the pyrolysis setpoint.',cam:CAMS[2],s:2},
  {t:32,e:42,k:'mix',title:'4. Automatic mixing starts',foc:['M5'],cap:'Solution 4: the temperature gap between thermocouples passes ~40 °C, so the ESP32 starts the VFD and the paddle evens out the bed. No manual churning.',cam:CAMS[4],s:4},
  {t:42,e:54,k:'gas',title:'5. Capture liquids and burn the gas',foc:['M3'],cap:'Solution 3: vapour goes through the tar trap and condensers. Wood vinegar collects in the weighed tank. Leftover gas is lit at the flare, with CO / CH4 / O2 monitored.',cam:{tx:5.2,ty:.8,tz:0,th:.4,ph:1.0,r:16.5},s:3},
  {t:54,e:60,k:'safe',title:'6. Safety drill',foc:['M3','M4'],cap:'Solution 3 always guards the run: flame failure, high CO/CH4 or over-temperature closes the gas valve, sounds the buzzer and beacon, and switches the heaters off.',cam:{tx:3.2,ty:1.2,tz:.3,th:.55,ph:.98,r:17},s:3},
